@@ -1,0 +1,12 @@
+Source: https://static.makehumancommunity.org/assets/assetpacks/suits01.html
+Download: https://files.makehumancommunity.org/asset_packs/suits01/suits01_cc0.zip
+Pack: suits01
+Author (listing): Margaret Toigo
+Author (female suit file): MRT
+License (listing and .mhclo): CC0
+SHA256: 2B1D8676F3863B188E9EEA98C1D8F234543D54C440E791D92B819F8EE1861F19
+ZIP CRC: all entries passed Python zipfile.testzip()
+Acquired: 2026-11-24
+Selected source: clothes/toigo_female_suit/fem_suit.obj
+Imported mesh: 14396 vertices, 13969 polygons, 27938 triangles
+Status: wardrobe source only, not an Unreal-ready rigged character.

@@ -1,0 +1,45 @@
+# Unreal Engine generated files
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Plugins/**/Intermediate/
+/Plugins/**/Saved/
+# Keep plugin Binaries: binary-only third-party plugins may require them.
+/Build/**/FileOpenOrder/
+/Build/**/ShaderCache/
+/Backups/
+/RestoreValidation/
+
+# IDE-generated files
+/.vs/
+*.sln
+*.slnx
+*.suo
+*.user
+*.VC.db
+*.VC.opendb
+
+# Local credentials and agent settings
+.env
+.env.*
+!.env.example
+/.aws/
+/.codex/
+/.agents/
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+/Config/User*.ini
+.mcp.json
+
+# Editor and operating system backups
+*.blend1
+*.blend2
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
