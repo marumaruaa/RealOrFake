@@ -1,0 +1,8 @@
+#!/bin/sh
+# UE can regenerate AndroidFileServer credentials when a token is omitted.
+# Inspect the index, not the working tree, and never print credential values.
+if git show :Config/DefaultEngine.ini 2>/dev/null | grep -Eq '^SecurityToken=.+[^[:space:]]'; then
+    echo 'Commit blocked: AndroidFileServer SecurityToken must be empty in shared Config.' >&2
+    echo 'Keep AndroidFileServer disabled for this Win64 project. Store device credentials locally.' >&2
+    exit 1
+fi

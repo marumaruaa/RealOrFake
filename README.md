@@ -17,10 +17,13 @@ git clone https://github.com/marumaruaa/RealOrFake.git
 cd RealOrFake
 git lfs pull
 git lfs fsck
+& .\Scripts\Initialize-Git.ps1
 git status --short
 ```
 
 GitHub Desktop에서는 File → Clone repository → URL로 같은 주소를 지정할 수 있다. 비공개 저장소 인증은 GitHub의 로그인 절차로 처리하며 토큰을 파일/명령줄/채팅에 붙여넣지 않는다. Download ZIP은 개발 동기화에 사용하지 않는다.
+
+`Initialize-Git.ps1`은 LFS 훅을 유지하며 Android 개발 토큰의 재커밋을 차단하는 pre-commit 훅을 설치한다. 기존 사용자 훅이 있으면 덮어쓰지 않고 중단한다. 이 훅은 Clone만으로 자동 설치되지 않으므로 각 PC에서 실행한다.
 
 5. [MCP/플러그인 설치 문서](Docs/MCP_SETUP.md)에 따라 동일 엔진 플러그인을 확인한다. 별도 프로젝트 Plugins 폴더는 없으며, 엔진 제공 플러그인은 GitHub에 재배포하지 않는다.
 6. `RealOrFake.uproject` 우클릭 → Generate Visual Studio project files. 또는 다음 명령으로 에디터 타깃을 직접 빌드한다:

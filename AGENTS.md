@@ -23,6 +23,7 @@
 - 에셋 수정 전 별도 백업을 만들고 에디터에서 저장/종료한 후 커밋한다. .uasset/.umap/.blend 충돌을 텍스트 병합하거나 한쪽으로 무조건 덮어쓰지 않는다.
 - 절대 사용자 경로를 새로 넣지 않는다. 영상은 Content/Movies 및 ./Movies/... 경로, Blender는 // 상대 경로를 사용한다.
 - GitHub는 Private 유지. 인증 토큰, .env, 로컬 Codex/Blender 설정, Saved 로그·캐시는 커밋하지 않는다. 과거 커밋도 검사한다.
+- Clone 후 Scripts/Initialize-Git.ps1로 LFS 및 토큰 차단 훅을 설치한다. AndroidFileServer는 현재 Win64 작업에서 비활성화하고 SecurityToken은 빈 값 유지. 줄을 삭제하면 UE가 토큰을 다시 생성하므로 삭제하지 않는다. Android 지원은 별도 요청/로컬 인증 설정 후 진행한다.
 - LFS 추가 과금 예산을 늘리거나 유료 서비스를 활성화하지 않는다. force push 및 기존 원격 이력 재작성 금지.
 - C++ 변경 검증: Scripts/Build-Editor.ps1 -EngineRoot <UE5.8.4 경로>. 복원 검사: Scripts/audit_unreal_restore.py와 audit_blender_paths.py(README 참고).
 - 빌드/파일 해시/에셋 로드 성공을 PIE 또는 패키징 성공으로 표현하지 않는다. 수행한 검증과 미검증 항목을 구분한다.
