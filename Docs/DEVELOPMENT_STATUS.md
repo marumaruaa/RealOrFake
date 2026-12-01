@@ -77,3 +77,12 @@
 - UE 5.8.4 에디터 빌드 및 프로젝트 BP와 ABP_Unarmed 컴파일 완료. 전체 에디터 PIE에서 CCTV·판정·포탈, 6마리 생성, 방별 두 몬스터의 감지·교대 공격·귀환, 3단 콤보 75 피해, 마지막 처치 시 완료, 플레이어 사망 초기화, 사무실 복귀 후 재진입을 확인했다. 반복 검사를 위해 위치 변경과 일부 직접 피해를 사용했다.
 - 정지·이동 구르기 전진량은 약 368/377cm. 벽과 몬스터 정면 충돌 후 통과하지 않았다. 세 방향에서 구르기의 여섯 자세를 캡처해 육안 확인했다. 경사면 접지, 장시간 수동 플레이 및 패키징은 미검증이다. 기존 에디터 시작 오류 Condition failed 및 GameFeatureData가 남는다. 새 애셋 생성 commandlet에서 InterchangeAssetImportData 의존성 경고가 있었으며 최종 PIE 로드와 재생은 성공했다.
 - 로컬 확인 자료는 Saved/rof_six_final.txt, Saved/Logs/SixGuardsFinal.log, Saved/QuinnRollFinal.png에 있다.
+
+## 2026-12-01 — B1 포탈 도착실 S-01 창고
+
+- L_Fracture_Test 남서쪽 12×12m 도착 방을 관리용 적치실로 마감했다. PlayerStart 위치와 복귀 포탈은 보존하고 시작 방향을 동쪽 복도 문 쪽 37도로 조정했다. 기존 통로의 방 안쪽에 155cm 미닫이문을 설치했다. 다른 방, 복도, 계단, 전투 및 사무실 로직은 수정하지 않았다.
+- 회색 벽, 녹색 하부 도장, 에폭시 바닥, 줄눈, 조명, 선반·상자·수납함, 팔레트, 캐비닛, 청소도구, 배전함·배관, 환기구, CCTV 외형, 소화기, 출구/관리 표지와 스위치 외형을 배치했다. 포탈 쪽 보조등은 Unreal MCP SceneTools로 배치했다.
+- 변경 파일: Content/RealOrFake/Maps/L_Fracture_Test.umap, Source/RealOrFake/Office/ROFStorageDoor.h 및 .cpp, Content/RealOrFake/Dungeon/Storage의 M_ServiceFinish, MI_SR_* 12종 및 T_ServiceFinish, ArtSource/Storage/T_ServiceFinish.tga, 본 문서. 맵 원본 백업은 Saved/Backups/ArrivalStorage에 있다.
+- UE 5.8.4 Development Editor 빌드 성공. 실제 PIE에서 사무실 CCTV 판정 및 포탈 입력 이후 원래 스폰 위치 도착, 이동 키로 문 접근, 닫힌 문에서 정지, E 입력 후 복도 진출을 확인했다. 사무실 검사에서 단말기와 포탈 앞으로 시험 캐릭터를 재배치했고, 창고 안에서는 이동 입력을 사용했다. 근거는 Saved/StorageWalk.txt 및 Saved/Storage_*.png. 에디터 시작 시 기존 GameFeatureData 및 Condition failed 로그가 남는다.
+- 배치는 현재 맵에서 사용하는 인게임 버전이다. 소품은 엔진 기본 메시를 조립한 경량 대체 모델이며 CCTV·스위치·소화기는 장식이다. 문은 열린 상태를 유지한다. 패키징 및 노트북 프레임 시간 측정은 미실시.
+- 복도에서 창고로 다시 걸어 들어와 복귀 포탈 정면에서 E 입력 후 BP_FirstPersonCharacter_C 복원을 확인했다. 포탈 옆면을 겨냥한 첫 시도에서는 상호작용이 잡히지 않았다.
