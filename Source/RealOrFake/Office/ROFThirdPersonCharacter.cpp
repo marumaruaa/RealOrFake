@@ -58,6 +58,7 @@ void AROFThirdPersonCharacter::SetupPlayerInputComponent(UInputComponent* Player
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
     PlayerInputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &AROFThirdPersonCharacter::Attack);
+    PlayerInputComponent->BindKey(EKeys::LeftAlt, IE_Pressed, this, &AROFThirdPersonCharacter::Roll);
     PlayerInputComponent->BindKey(EKeys::LeftShift, IE_Pressed, this, &AROFThirdPersonCharacter::StartSprint);
     PlayerInputComponent->BindKey(EKeys::LeftShift, IE_Released, this, &AROFThirdPersonCharacter::EndSprint);
 	if (auto* Input=Cast<UEnhancedInputComponent>(PlayerInputComponent))
@@ -71,7 +72,7 @@ void AROFThirdPersonCharacter::SetupPlayerInputComponent(UInputComponent* Player
 }
 void AROFThirdPersonCharacter::Move(const FInputActionValue& Value)
 {
-	if (!Controller) return;
+	if (!Controller || Action != EROFCombatAction::Ready) return;
 	const FVector2D Axis=Value.Get<FVector2D>();
 	const FRotator Heading(0,Controller->GetControlRotation().Yaw,0);
 	AddMovementInput(Heading.Vector(),Axis.Y);
@@ -90,6 +91,27 @@ void AROFThirdPersonCharacter::Attack()
 void AROFThirdPersonCharacter::StartSprint()
 {
     GetCharacterMovement()->MaxWalkSpeed = 700;
+}
+void AROFThirdPersonCharacter::Jump()
+{
+    if (Action == EROFCombatAction::Ready) Super::Jump();
+}
+void AROFThirdPersonCharacter::Roll()
+{
+    auto* PC = Cast<APlayerController>(Controller);
+    if (!PC) return;
+    const FRotator Heading(0, PC->GetControlRotation().Yaw, 0);
+    const int32 Forward = int32(PC->IsInputKeyDown(EKeys::W)) - int32(PC->IsInputKeyDown(EKeys::S));
+    const int32 Right = int32(PC->IsInputKeyDown(EKeys::D)) - int32(PC->IsInputKeyDown(EKeys::A));
+    const FVector Direction = Heading.Vector()*Forward + FRotationMatrix(Heading).GetUnitAxis(EAxis::Y)*Right;
+    Dodge(Direction.IsNearlyZero() ? -GetActorForwardVector() : Direction.GetSafeNormal());
+}
+void AROFThirdPersonCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
+{
+    Super::CalcCamera(DeltaTime,OutResult);
+    const float T = (GetWorld()->GetTimeSeconds() - FMath::Max(LastImpactTime,LastHitTime)) / .13f;
+    if (T >= 0 && T < 1)
+        OutResult.Rotation.Pitch += .65f * (1-T) * FMath::Sin(2*PI*T);
 }
 void AROFThirdPersonCharacter::EndSprint()
 {

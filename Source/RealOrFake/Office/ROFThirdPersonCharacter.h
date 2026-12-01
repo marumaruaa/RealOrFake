@@ -19,6 +19,9 @@ protected:
 private:
     virtual void OnDefeated() override;
     void Attack();
+    void Roll();
+    virtual void Jump() override;
+    virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
     void StartSprint();
     void EndSprint();
     FTimerHandle RetryTimer;
