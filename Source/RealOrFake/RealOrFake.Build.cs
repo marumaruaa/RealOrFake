@@ -15,6 +15,7 @@ public class RealOrFake : ModuleRules
 			"InputCore",
 			"EnhancedInput",
 			"AIModule",
+            "NavigationSystem",
 			"StateTreeModule",
 			"GameplayStateTreeModule",
 			"UMG",

@@ -25,7 +25,7 @@ AROFCombatCharacter::AROFCombatCharacter()
     Strikes[1].ChainAt = .76f;
     Strikes[2].ContactStart = .27f;
     Strikes[2].ContactEnd = .60f;
-    RollClip = ConstructorHelpers::FObjectFinder<UAnimSequence>(TEXT("/Game/RealOrFake/Combat/AS_ShoulderRoll")).Object;
+    RollClip = ConstructorHelpers::FObjectFinder<UAnimSequence>(TEXT("/Game/RealOrFake/Combat/AS_QuinnGroundRoll")).Object;
     HitClip = ConstructorHelpers::FObjectFinder<UAnimSequence>(TEXT("/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Lgt_01")).Object;
     DeathClip = ConstructorHelpers::FObjectFinder<UAnimSequence>(TEXT("/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_01")).Object;
     SwingSound = ConstructorHelpers::FObjectFinder<USoundBase>(TEXT("/Game/RealOrFake/Combat/SW_Swing")).Object;
@@ -52,6 +52,7 @@ bool AROFCombatCharacter::PlayAction(UAnimSequence* Clip, EROFCombatAction NewAc
     if (!Clip || !Anim) return false;
     auto* Montage = Anim->PlaySlotAnimationAsDynamicMontage(Clip, TEXT("DefaultSlot"), .09f, .15f, Rate);
     if (!Montage) return false;
+    RestoreRollMotion();
     ActiveMontage = Montage;
     Action = NewAction;
     PreviousTime = 0.f;
@@ -96,7 +97,7 @@ void AROFCombatCharacter::Dodge(FVector Direction)
 {
     if (Action != EROFCombatAction::Ready || GetWorld()->GetTimeSeconds() < NextActionTime || !GetCharacterMovement()->IsMovingOnGround()) return;
     if (PlayAction(RollClip, EROFCombatAction::Dodge, 1.25f))
-        SetActorRotation(Direction.Rotation());
+        DodgeHeading = Direction.Rotation();
 }
 
 void AROFCombatCharacter::Tick(float DeltaSeconds)
@@ -108,12 +109,15 @@ void AROFCombatCharacter::Tick(float DeltaSeconds)
     auto* Anim = GetMesh()->GetAnimInstance();
     if (!Anim || !Anim->Montage_IsActive(ActiveMontage))
     {
+        RestoreRollMotion();
         NextActionTime = GetWorld()->GetTimeSeconds() + (IsPlayerControlled() ? .08f : .40f);
         Action = EROFCombatAction::Ready;
         ActiveMontage = nullptr;
         GetCharacterMovement()->bOrientRotationToMovement = true;
         return;
     }
+    if (Action == EROFCombatAction::Dodge && ClipTime()<.19f)
+        SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(),DodgeHeading,DeltaSeconds,1650.f));
     if (Action != EROFCombatAction::Attack) return;
     const FROFStrike& Step = Strikes[StrikeIndex];
     const float Position = ClipTime();
@@ -126,6 +130,27 @@ void AROFCombatCharacter::Tick(float DeltaSeconds)
     PreviousTime = Position;
     if (!BufferedHeading.IsZero() && Position >= Step.ChainAt)
         StartStrike(StrikeIndex+1,BufferedHeading);
+}
+
+void AROFCombatCharacter::NotifyHit(UPrimitiveComponent* MyComp, AActor* Other, UPrimitiveComponent* OtherComp,
+    bool bSelfMoved, FVector HitLocation, FVector HitNormal, FVector NormalImpulse, const FHitResult& Hit)
+{
+    Super::NotifyHit(MyComp,Other,OtherComp,bSelfMoved,HitLocation,HitNormal,NormalImpulse,Hit);
+    if (Action==EROFCombatAction::Dodge && bSelfMoved && !BlockedRollScale.IsSet() &&
+        FMath::Abs(HitNormal.Z)<.5f && FVector::DotProduct(DodgeHeading.Vector(),HitNormal)<-.55f)
+    {
+        BlockedRollScale = GetAnimRootMotionTranslationScale();
+        SetAnimRootMotionTranslationScale(0.f);
+    }
+}
+
+void AROFCombatCharacter::RestoreRollMotion()
+{
+    if (BlockedRollScale.IsSet())
+    {
+        SetAnimRootMotionTranslationScale(BlockedRollScale.GetValue());
+        BlockedRollScale.Reset();
+    }
 }
 
 void AROFCombatCharacter::TraceContact(const FROFStrike& Step)

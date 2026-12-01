@@ -58,3 +58,22 @@
 - 경비는 차지 클립으로 예고하고 클립 시간 1.04초부터 접촉을 검사한다. 피격은 기존 소총용 경량 피격 클립을 임시 재사용한다. 사망은 기존 전방 사망 클립. 타격 정지 45ms, 카메라 피치 반동 최대 0.65도, 순간 조명, 자체 합성 효과음 적용.
 - UE 5.8.4 Development Editor 빌드, 게임 BP 5개 및 ABP_Unarmed 컴파일. 자동 PIE에서 정지 공격 약 151~154cm, 발 들림/착지/골반 이동, 달리기 대신 W 이동 중 콤보 1→2→3, WASD 네 방향 및 무입력 회피 약 210~215cm, 무적 구간 피해 무시를 확인했다. 실제 던전 벽 앞에서 공격/회피 모두 약 71cm에 정지. 경비를 향해 구른 뒤 중심 간 최소 거리 68.9cm, 시작한 쪽에 남았다. 경비 준비 중 플레이어 HP 100, 명중 후 90. 3단 명중 뒤 경비 HP 25, 별도 4회 명중으로 처치. 플레이어 HP 0 및 재시작 HP 100 확인.
 - CCTV 재생/일시정지, CASE 001 AI 제출/강제 퇴장, E 포탈 이동, 처치 후 사무실 1인칭 복귀 확인. 테스트는 근접 배치를 위해 PIE 캐릭터를 재배치하고 복귀 포탈 함수를 호출했다. Saved/rof_polish_results.txt와 Saved/Logs/CombatPolishFinal.log에 측정 결과가 있다. Saved/Screenshots/WindowsEditor/ScreenShot00002~00006.png에서 보폭, 착지 전 자세, 구르기와 명중/종료 화면을 확인했다. 직접 연속 수동 플레이 및 청감·주관적 조작감, 패키징은 미검증. 커밋/푸시 보류.
+
+## 2026-12-01 — 몬스터 락온 및 전투 카메라
+
+- 시작 시 main afbd436, 작업 트리 깨끗함. ROFLockOn.cpp 신규, ROFThirdPersonCharacter.h/.cpp, ROFCombatCharacter.h, ROFFractureMonster.cpp, ROFCombatHUD.cpp 및 이 문서 수정. Content/Config 변경 없음.
+- 던전 Quinn에서 휠 클릭으로 전방 15m 안의 보이는 대상 중 화면 중앙에 가장 가까운 대상을 선택한다. 가슴 다이아몬드와 선택 대상 HP를 표시한다. 락온 중 마우스 좌우 움직임은 현재 대상의 화면 위치를 기준으로 옆 대상을 찾는다. 수동 해제, 사망, 19m 초과, 약 0.65초 연속 차폐 시 해제한다. 차폐 검사는 0.12초 간격이다. 새 보스는 전투 캐릭터의 bLockOnTarget 기본값으로 참여할 수 있다.
+- 대상 기준 이동과 준비 상태 회전을 분리했다. 기존 ABP_Unarmed/BS_Idle_Walk_Run의 방향/속도 축 및 8방향 클립을 사용한다. 각 공격 입력에서 방향을 잡고 타격 중에는 루트 모션에 맡긴다. 락온 중 구르기 후 준비 상태에서 다시 적을 바라본다. 거리별 스프링암 보간, 어깨 오프셋, 카메라 각속도 상한 및 기존 카메라 충돌 스윕을 이용한다.
+- UE 5.8.4 Development Editor 빌드 성공. 게임 BP 5개와 ABP_Unarmed 컴파일. 자동 PIE에서 전투실 A 경비 단일 획득/토글, W/S/A/D Blend Space 방향 약 0/180/-94/+94도, 구르기 약 212cm 및 재정렬, 첫 공격 150.6cm 전진(오른발 Z 7.6~21.2, 골반 Z 85.8~96.6), 3단 명중 후 경비 HP 25, 처치 및 자동 해제를 확인했다.
+- 실제 벽에서 카메라와 회피 캡슐 정지, 전투실 기둥 표면 X=2150에서 카메라 X=2165, 거리 변화 시 목표 암 길이 약 381→409cm. 차폐 유예 후 해제, 범위 이탈 해제 확인. 별도 PIE에만 경비 두 마리를 소환해 중앙→오른쪽→중앙→왼쪽 전환, 대상 제거 후 자유 회전과 암 길이 약 320cm 복원을 확인했다.
+- 기존 사무실 E 입력, CCTV 재생/일시정지, CASE 001 AI 제출, 강제 퇴장, 포탈 진입 및 복귀 포탈 함수 호출 후 BP_FirstPersonCharacter 복원 확인. 자동 검사에서 캐릭터 위치를 재배치했고 방향 측정 중에는 경비를 정지시켰다. 자동 입력 검사는 휠 클릭을 한 프레임만 주입하도록 보정 후 통과했다. 에디터 백그라운드 제한 설정은 검증 후 원복했다.
+- Saved/rof_lock_results.txt, Saved/Logs/LockOnFinal.log, Saved/Screenshots/WindowsEditor/ScreenShot00013.png 및 ScreenShot00014.png에 결과가 있다. 단일 및 다중 대상 실제 PIE 캡처에서 구도와 표식을 확인했다. 장시간 수동 플레이, 패키징 및 성능 프로파일링 미실시. 커밋/푸시 보류.
+
+## 2026-12-01 — 자유 시점 복원, Quinn 구르기 및 1층 다수전
+
+- 직전 작업의 락온 입력, 표식, 대상 선택 및 카메라 분기를 제거했다. 던전 이동 및 공격 방향은 자유 시점 기준이다.
+- ROFCombatCharacter는 CMU 127_23에서 Quinn으로 리타겟한 AS_QuinnGroundRoll을 사용한다. 루트 모션과 캡슐 이동을 일치시키고 정면 충돌 후 남은 전진량을 차단한다. 원본 사용 조건은 ArtSource/Combat/GroundRoll_Credits.md에 기록했다. 기존 공격, 피격, 사망 애셋은 유지했다.
+- ROFFractureGameMode와 ROFFractureMonster는 동쪽 전투실 A, B, 중앙 공간에 경비병을 두 마리씩 생성한다. 구역별 감지, 시야 상실 후 귀환, 접근 방향 분산, 회피 및 동시 공격 1마리 제한을 적용했다. ROFCombatHUD는 구역 및 층 전체의 잔여 수를 표시한다. RealOrFake.Build.cs에 NavigationSystem을 추가했다.
+- UE 5.8.4 에디터 빌드 및 프로젝트 BP와 ABP_Unarmed 컴파일 완료. 전체 에디터 PIE에서 CCTV·판정·포탈, 6마리 생성, 방별 두 몬스터의 감지·교대 공격·귀환, 3단 콤보 75 피해, 마지막 처치 시 완료, 플레이어 사망 초기화, 사무실 복귀 후 재진입을 확인했다. 반복 검사를 위해 위치 변경과 일부 직접 피해를 사용했다.
+- 정지·이동 구르기 전진량은 약 368/377cm. 벽과 몬스터 정면 충돌 후 통과하지 않았다. 세 방향에서 구르기의 여섯 자세를 캡처해 육안 확인했다. 경사면 접지, 장시간 수동 플레이 및 패키징은 미검증이다. 기존 에디터 시작 오류 Condition failed 및 GameFeatureData가 남는다. 새 애셋 생성 commandlet에서 InterchangeAssetImportData 의존성 경고가 있었으며 최종 PIE 로드와 재생은 성공했다.
+- 로컬 확인 자료는 Saved/rof_six_final.txt, Saved/Logs/SixGuardsFinal.log, Saved/QuinnRollFinal.png에 있다.

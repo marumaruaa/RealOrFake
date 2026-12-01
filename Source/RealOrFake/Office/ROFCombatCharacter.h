@@ -32,6 +32,8 @@ class REALORFAKE_API AROFCombatCharacter : public ACharacter
 public:
     AROFCombatCharacter();
     virtual void Tick(float DeltaSeconds) override;
+    virtual void NotifyHit(UPrimitiveComponent* MyComp, AActor* Other, UPrimitiveComponent* OtherComp, bool bSelfMoved,
+        FVector HitLocation, FVector HitNormal, FVector NormalImpulse, const FHitResult& Hit) override;
     virtual float TakeDamage(float Amount, FDamageEvent const& Event, AController* InstigatorController, AActor* Source) override;
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Combat") float Health = 100.f;
     UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="Combat") EROFCombatAction Action = EROFCombatAction::Ready;
@@ -61,6 +63,9 @@ private:
     UPROPERTY() TObjectPtr<USoundBase> SwingSound;
     UPROPERTY() TObjectPtr<USoundBase> ImpactSound;
     FVector AttackHeading = FVector::ForwardVector;
+    FRotator DodgeHeading = FRotator::ZeroRotator;
+    TOptional<float> BlockedRollScale;
+    void RestoreRollMotion();
     FVector BufferedHeading = FVector::ZeroVector;
     float PreviousTime = 0.f;
     float NextActionTime = 0.f;
