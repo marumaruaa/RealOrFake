@@ -86,3 +86,11 @@
 - UE 5.8.4 Development Editor 빌드 성공. 실제 PIE에서 사무실 CCTV 판정 및 포탈 입력 이후 원래 스폰 위치 도착, 이동 키로 문 접근, 닫힌 문에서 정지, E 입력 후 복도 진출을 확인했다. 사무실 검사에서 단말기와 포탈 앞으로 시험 캐릭터를 재배치했고, 창고 안에서는 이동 입력을 사용했다. 근거는 Saved/StorageWalk.txt 및 Saved/Storage_*.png. 에디터 시작 시 기존 GameFeatureData 및 Condition failed 로그가 남는다.
 - 배치는 현재 맵에서 사용하는 인게임 버전이다. 소품은 엔진 기본 메시를 조립한 경량 대체 모델이며 CCTV·스위치·소화기는 장식이다. 문은 열린 상태를 유지한다. 패키징 및 노트북 프레임 시간 측정은 미실시.
 - 복도에서 창고로 다시 걸어 들어와 복귀 포탈 정면에서 E 입력 후 BP_FirstPersonCharacter_C 복원을 확인했다. 포탈 옆면을 겨냥한 첫 시도에서는 상호작용이 잡히지 않았다.
+
+## 2026-12-01 — S-01 동쪽 지하 관리 복도
+
+- L_Fracture_Test의 창고 문 바깥부터 첫 측면 개구부 직전(X -2400~-200cm)까지 약 22m를 마감했다. 기존 벽과 바닥 충돌을 유지하고 창고의 MI_SR 재질을 재사용했다. 창고 내부, 후속 공간, 스폰·포탈·전투 액터는 편집하지 않았다.
+- 방진 에폭시와 황색 유도선, 녹색 하부 도장, 걸레받이, 소방배관·덕트·케이블 트레이, 백색 등기구와 경량 벽부 소품을 배치했다. 기존 복도 조명 두 개를 조정했고 비상 안내등은 Unreal MCP로 배치했다. 전기실·기계실 문과 CCTV·소화기는 장식이다.
+- 변경: Content/RealOrFake/Maps/L_Fracture_Test.umap, Content/RealOrFake/Dungeon/CorridorSigns/의 공용 인쇄 재질과 표지 6종(텍스처·인스턴스), ArtSource/Corridor/의 원본 PNG 6개, 본 문서. 이전 창고 맵의 로컬 백업 SHA-256은 커밋 25cab88의 LFS 원본과 일치한다.
+- 최종 PIE에서 사무실 포탈 진입, 닫힌 창고 문에 정지, E로 개방, 복도 끝까지 보행, 약 378cm 전진 구르기 및 북쪽 벽에서의 구르기 정지를 확인했다. NavMesh는 문 바깥에서 끝 지점까지 약 19.23m의 완전한 경로를 반환했다. 첫 검증 스크립트의 NavigationSystem 클래스 호출을 현재 월드의 인스턴스 호출로 수정해 재검증했다. 사무실 단말기·포탈 접근에는 테스트 위치 재배치를 사용했다.
+- 검증 기록은 Saved/CorridorWalk.txt, 실제 캡처는 Saved/Corridor_Start.png, Corridor_Middle.png, Corridor_End.png. 패키징·프레임 시간 프로파일링·복도에서의 실제 다수전은 미실시. 복싱장 표지는 다음 진행 방향만 안내한다.
