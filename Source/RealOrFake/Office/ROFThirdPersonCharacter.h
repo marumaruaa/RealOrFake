@@ -15,8 +15,14 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) TObjectPtr<USpringArmComponent> CameraBoom;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly) TObjectPtr<UCameraComponent> FollowCamera;
 protected:
+	virtual void PawnClientRestart() override;
+	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 private:
+	UPROPERTY(VisibleInstanceOnly, Category="Dungeon Camera")
+	bool bFirstPerson = true;
+	void ToggleView();
+	void ApplyView();
     virtual void OnDefeated() override;
     void Attack();
     void Roll();

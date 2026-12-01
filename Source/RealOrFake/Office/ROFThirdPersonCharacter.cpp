@@ -57,6 +57,7 @@ AROFThirdPersonCharacter::AROFThirdPersonCharacter()
 void AROFThirdPersonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
+	PlayerInputComponent->BindKey(EKeys::V, IE_Pressed, this, &AROFThirdPersonCharacter::ToggleView);
     PlayerInputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &AROFThirdPersonCharacter::Attack);
     PlayerInputComponent->BindKey(EKeys::LeftAlt, IE_Pressed, this, &AROFThirdPersonCharacter::Roll);
     PlayerInputComponent->BindKey(EKeys::LeftShift, IE_Pressed, this, &AROFThirdPersonCharacter::StartSprint);
@@ -109,9 +110,63 @@ void AROFThirdPersonCharacter::Roll()
 void AROFThirdPersonCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
     Super::CalcCamera(DeltaTime,OutResult);
+    if (bFirstPerson && Controller)
+    {
+        // Anchor to the collision capsule so montage root motion moves the view
+        // through the world without transferring the mannequin's head rotation.
+        const FRotator LookRotation = Controller->GetControlRotation();
+        const FVector Eye = GetActorLocation() + FVector::UpVector * BaseEyeHeight;
+        // Lean forward slightly when looking down, so the breastplate does not
+        // fill the lower half of the frame and obscure both knees.
+        const float DownwardLean = FMath::GetMappedRangeValueClamped(
+            FVector2D(30.f, 85.f), FVector2D(0.f, 22.f), -FRotator::NormalizeAxis(LookRotation.Pitch));
+        const FVector Desired = Eye + FRotator(0, LookRotation.Yaw, 0).Vector() * (14.f + DownwardLean);
+        FHitResult Hit;
+        FCollisionQueryParams Params(SCENE_QUERY_STAT(DungeonEye), false, this);
+        const bool bBlocked = GetWorld()->SweepSingleByChannel(Hit, Eye, Desired, FQuat::Identity,
+            ECC_Camera, FCollisionShape::MakeSphere(10.f), Params);
+        OutResult.Location = bBlocked ? Hit.Location : Desired;
+        OutResult.Rotation = FRotator(LookRotation.Pitch, LookRotation.Yaw, 0);
+        OutResult.FOV = 100.f;
+        OutResult.PerspectiveNearClipPlane = 4.f;
+        return;
+    }
     const float T = (GetWorld()->GetTimeSeconds() - FMath::Max(LastImpactTime,LastHitTime)) / .13f;
     if (T >= 0 && T < 1)
         OutResult.Rotation.Pitch += .65f * (1-T) * FMath::Sin(2*PI*T);
+}
+void AROFThirdPersonCharacter::PawnClientRestart()
+{
+    Super::PawnClientRestart();
+    ApplyView();
+}
+
+void AROFThirdPersonCharacter::ToggleView()
+{
+    bFirstPerson = !bFirstPerson;
+    ApplyView();
+}
+
+void AROFThirdPersonCharacter::ApplyView()
+{
+    if (bFirstPerson)
+        GetMesh()->HideBoneByName(TEXT("neck_01"), PBO_None);
+    else
+        GetMesh()->UnHideBoneByName(TEXT("neck_01"));
+}
+
+void AROFThirdPersonCharacter::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    if (Controller && IsLocallyControlled() && Action == EROFCombatAction::Ready)
+    {
+        GetCharacterMovement()->bOrientRotationToMovement = !bFirstPerson;
+        GetCharacterMovement()->bUseControllerDesiredRotation = bFirstPerson;
+    }
+    else
+    {
+        GetCharacterMovement()->bUseControllerDesiredRotation = false;
+    }
 }
 void AROFThirdPersonCharacter::EndSprint()
 {
