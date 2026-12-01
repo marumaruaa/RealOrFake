@@ -1,4 +1,7 @@
 #include "ROFThirdPersonCharacter.h"
+#include "ROFFractureMonster.h"
+#include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Camera/CameraComponent.h"
@@ -54,6 +57,9 @@ AROFThirdPersonCharacter::AROFThirdPersonCharacter()
 void AROFThirdPersonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
+    PlayerInputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &AROFThirdPersonCharacter::Attack);
+    PlayerInputComponent->BindKey(EKeys::LeftShift, IE_Pressed, this, &AROFThirdPersonCharacter::StartSprint);
+    PlayerInputComponent->BindKey(EKeys::LeftShift, IE_Released, this, &AROFThirdPersonCharacter::EndSprint);
 	if (auto* Input=Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
 		Input->BindAction(MoveAction,ETriggerEvent::Triggered,this,&AROFThirdPersonCharacter::Move);
@@ -75,4 +81,26 @@ void AROFThirdPersonCharacter::Look(const FInputActionValue& Value)
 {
 	const FVector2D Axis=Value.Get<FVector2D>();
 	AddControllerYawInput(Axis.X); AddControllerPitchInput(Axis.Y);
+}
+
+void AROFThirdPersonCharacter::Attack()
+{
+    if (Controller) Strike(FRotator(0, Controller->GetControlRotation().Yaw, 0).Vector(), AROFFractureMonster::StaticClass());
+}
+void AROFThirdPersonCharacter::StartSprint()
+{
+    GetCharacterMovement()->MaxWalkSpeed = 700;
+}
+void AROFThirdPersonCharacter::EndSprint()
+{
+    GetCharacterMovement()->MaxWalkSpeed = 450;
+}
+void AROFThirdPersonCharacter::OnDefeated()
+{
+    Super::OnDefeated();
+    if (auto* PC = Cast<APlayerController>(Controller)) PC->DisableInput(PC);
+    GetWorldTimerManager().SetTimer(RetryTimer, FTimerDelegate::CreateWeakLambda(this, [this]()
+    {
+        UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));
+    }), 2.f, false);
 }

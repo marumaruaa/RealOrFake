@@ -1,13 +1,13 @@
 #pragma once
 #include "CoreMinimal.h"
-#include "GameFramework/Character.h"
+#include "ROFCombatCharacter.h"
 #include "ROFThirdPersonCharacter.generated.h"
 class USpringArmComponent;
 class UCameraComponent;
 class UInputAction;
 struct FInputActionValue;
 UCLASS(Blueprintable)
-class REALORFAKE_API AROFThirdPersonCharacter : public ACharacter
+class REALORFAKE_API AROFThirdPersonCharacter : public AROFCombatCharacter
 {
 	GENERATED_BODY()
 public:
@@ -17,6 +17,11 @@ public:
 protected:
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 private:
+    virtual void OnDefeated() override;
+    void Attack();
+    void StartSprint();
+    void EndSprint();
+    FTimerHandle RetryTimer;
 	UPROPERTY() TObjectPtr<UInputAction> MoveAction;
 	UPROPERTY() TObjectPtr<UInputAction> LookAction;
 	UPROPERTY() TObjectPtr<UInputAction> MouseLookAction;

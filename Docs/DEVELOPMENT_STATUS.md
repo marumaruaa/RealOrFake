@@ -39,3 +39,12 @@
 2. Editor 빌드 및 사무실 PIE 회귀 검사. 기존 기능 수정이 필요하다고 추측해 임의 수정하지 않는다.
 3. 캐릭터 개발을 요청받았다면 OfficeWomanLite 문서의 미완료 제작 단계부터 진행한다.
 4. 작업 종료 시 변경 이유/검증/남은 작업을 이 문서에 추가하고 Commit/Push한다.
+
+## 2026-12-01 노트북 — 던전 1층 근접 전투
+
+- 시작 시 main 5b9ffb9, git pull --ff-only 최신 및 git lfs pull 완료. UE 5.8.4 에디터 모듈 빌드 성공. 로컬 Unreal MCP HTTP 초기화 성공.
+- 변경 파일은 Office의 ROFCombatCharacter, ROFFractureMonster, ROFCombatHUD(각 .h/.cpp 신규), ROFThirdPersonCharacter, ROFFractureGameMode(각 .h/.cpp 수정), L_Fracture_Test.umap 및 이 문서. 맵 원본 백업은 Saved/L_Fracture_Test_PreCombat_20261201135430.umap.
+- 기존 Quinn, 카메라, 이동, 점프와 ABP_Unarmed를 재사용. 좌클릭은 카메라 수평 방향으로 전방 구체 스윕, Shift는 달리기. 공격력/거리/쿨타임은 전투 캐릭터 기본값에서 조정 가능. 전투실 A에 Manny 기반 경비 1기 생성. NavMesh와 시야를 사용해 추격. 양쪽 체력 100, 피해 25/10, 피격 시 체력 막대 점멸. 처치 시 COMBAT COMPLETE, 플레이어 사망 시 2초 후 던전 재시작.
+- 던전 맵에 1층 NavMeshBoundsVolume 추가, 저장 전 전투실 A 경로 확인. 프로젝트 전용 Blueprint 5개 컴파일. 기존 에디터 로그에도 있었던 AutomationTest Condition failed 및 GameFeatureData 설정 오류는 남아 있음.
+- 자동 PIE에서 E 단말기 진입, CCTV 재생/일시정지/일반 퇴장, CASE 001 AI 제출 및 강제 퇴장, 포탈 생성, E 던전 진입, Quinn BP와 전투 HUD 생성 확인. 전투실 내 380cm 거리에서 몬스터가 추격해 플레이어 체력 100→90. 좌클릭 4회로 적 체력 75→50→25→처치. 복귀 포탈 상호작용 호출 후 사무실 1인칭 캐릭터 확인. 별도 PIE에서 W+Shift 이동, 속도 700→450 복원, 점프 상승, 체력 0 및 재시작 후 100 확인.
+- 자동 검사는 플레이어를 단말기/포탈/전투실 근처로 재배치하고 엔진 입력 및 UI 함수를 사용했다. 전체 동선 수동 플레이, 화면에서 애니메이션/피격 효과/승리 문구의 가독성, 패키징은 미검증. 로컬 결과는 Saved/rof_route_results.txt 및 Saved/Logs/CombatPIE.log. 사용자 플레이 확인까지 커밋/푸시 보류.
