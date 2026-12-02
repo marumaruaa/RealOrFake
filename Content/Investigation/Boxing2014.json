@@ -1,0 +1,471 @@
+{
+  "id": "boxing2014",
+  "title": "미제 01 · 정각 복싱클럽 사망 사건",
+  "date": "2014.11.21",
+  "map": "L_Fracture_Test",
+  "subjects": [
+    {
+      "id": "w0",
+      "name": "이태호",
+      "place": "202호 다온 통신",
+      "person": "이태호",
+      "time": "17:40",
+      "detail": "찾으시는 기종이 있으세요? 오늘 맡긴 전화기는 아직 여기 있어요.",
+      "position": {
+        "x": 1360,
+        "y": -1085,
+        "z": 606.0
+      },
+      "yaw": 180,
+      "seated": false,
+      "questions": [
+        {
+          "id": "routine",
+          "text": "그날 이곳에서 무엇을 하셨나요?",
+          "answer": "마감 전에 배터리를 갈아 달라는 손님이 있었습니다.",
+          "grants": "statement0"
+        },
+        {
+          "id": "follow",
+          "text": "기록과 대조해 보니 기억나는 점이 있나요?",
+          "requires": "repair",
+          "answer": "접수증 시간은 접수할 때 제가 쓴 거예요. 찾으러 온 시간은 아닙니다.",
+          "grants": "follow0"
+        }
+      ],
+      "bodyMesh": "/Game/Investigation/Witnesses/Oxford/StaticMeshes/Oxford.Oxford",
+      "headMesh": "/Game/Investigation/Witnesses/maleFace/StaticMeshes/maleFace.maleFace",
+      "bodyScale": {
+        "x": 1,
+        "z": 1.0,
+        "y": 1
+      }
+    },
+    {
+      "id": "w1",
+      "name": "윤소라",
+      "place": "203호 분홍찬장",
+      "person": "윤소라",
+      "time": "17:55",
+      "detail": "그날도 저녁 할인 행사를 했어요.",
+      "position": {
+        "x": 1360,
+        "y": -550,
+        "z": 602.0
+      },
+      "yaw": 180,
+      "seated": false,
+      "questions": [
+        {
+          "id": "routine",
+          "text": "그날 이곳에서 무엇을 하셨나요?",
+          "answer": "행사 진열대를 정리하다 계산을 잠시 멈췄어요.",
+          "grants": "statement1"
+        },
+        {
+          "id": "follow",
+          "text": "기록과 대조해 보니 기억나는 점이 있나요?",
+          "requires": "receipt",
+          "answer": "영수증의 시각은 계산을 마친 때예요.",
+          "grants": "follow1"
+        }
+      ],
+      "bodyMesh": "/Game/Investigation/Witnesses/Blouse/StaticMeshes/Blouse.Blouse",
+      "headMesh": "/Game/Investigation/Witnesses/femaleFace/StaticMeshes/femaleFace.femaleFace",
+      "bodyScale": {
+        "x": 1,
+        "z": 0.97,
+        "y": 1
+      }
+    },
+    {
+      "id": "w2",
+      "name": "한도진",
+      "place": "204호 나란 구두",
+      "person": "한도진",
+      "time": "18:05",
+      "detail": "수선품은 날짜별로 적어 둡니다.",
+      "position": {
+        "x": 1358,
+        "y": 278,
+        "z": 608.0
+      },
+      "yaw": 180,
+      "seated": false,
+      "questions": [
+        {
+          "id": "routine",
+          "text": "그날 이곳에서 무엇을 하셨나요?",
+          "answer": "저녁에 찾아가기로 한 구두가 한 켤레 남았어요.",
+          "grants": "statement2"
+        },
+        {
+          "id": "follow",
+          "text": "기록과 대조해 보니 기억나는 점이 있나요?",
+          "requires": "shoe",
+          "answer": "기록의 동그라미는 아직 찾아가지 않았다는 표시입니다.",
+          "grants": "follow2"
+        }
+      ],
+      "bodyMesh": "/Game/Investigation/Witnesses/Workshop/StaticMeshes/Workshop.Workshop",
+      "headMesh": "/Game/Investigation/Witnesses/maleFace/StaticMeshes/maleFace.maleFace",
+      "bodyScale": {
+        "x": 1,
+        "z": 1.02,
+        "y": 1
+      }
+    },
+    {
+      "id": "w3",
+      "name": "문서영",
+      "place": "205호 갈피 서점",
+      "person": "문서영",
+      "time": "18:10",
+      "detail": "금요일 신문을 한 부 남겨 두었어요.",
+      "position": {
+        "x": -2520,
+        "y": 2550,
+        "z": 604.0
+      },
+      "yaw": 90,
+      "seated": false,
+      "questions": [
+        {
+          "id": "routine",
+          "text": "그날 이곳에서 무엇을 하셨나요?",
+          "answer": "신문은 잡지 옆에 두었습니다.",
+          "grants": "statement3"
+        },
+        {
+          "id": "follow",
+          "text": "기록과 대조해 보니 기억나는 점이 있나요?",
+          "requires": "news",
+          "answer": "신문 발행일과 제가 읽은 날이 같아요.",
+          "grants": "follow3"
+        }
+      ],
+      "bodyMesh": "/Game/Investigation/Witnesses/Daywear/StaticMeshes/Daywear.Daywear",
+      "headMesh": "/Game/Investigation/Witnesses/femaleFace/StaticMeshes/femaleFace.femaleFace",
+      "bodyScale": {
+        "x": 1,
+        "z": 0.99,
+        "y": 1
+      }
+    },
+    {
+      "id": "w4",
+      "name": "김은재",
+      "place": "206호 다방 오후",
+      "person": "김은재",
+      "time": "18:20",
+      "detail": "주문지를 버리기 전에 한번 모아 둬요.",
+      "position": {
+        "x": -3020,
+        "y": 3470,
+        "z": 603.0
+      },
+      "yaw": 90,
+      "seated": false,
+      "questions": [
+        {
+          "id": "routine",
+          "text": "그날 이곳에서 무엇을 하셨나요?",
+          "answer": "저녁 무렵 같은 테이블에서 주문이 두 번 들어왔어요.",
+          "grants": "statement4"
+        },
+        {
+          "id": "follow",
+          "text": "기록과 대조해 보니 기억나는 점이 있나요?",
+          "requires": "order",
+          "answer": "주문지에 적힌 두 잔은 한 번에 내드렸어요.",
+          "grants": "follow4"
+        },
+        {
+          "id": "guest",
+          "requires": "statement5",
+          "grants": "cafeSeat",
+          "answer": "창가 두 자리 중 벽 쪽이었어요. 제가 주문지를 정리할 때도 앉아 있었습니다.",
+          "text": "손님은 신문을 어디서 읽고 있었나요?"
+        }
+      ],
+      "bodyMesh": "/Game/Investigation/Witnesses/Barista/StaticMeshes/Barista.Barista",
+      "headMesh": "/Game/Investigation/Witnesses/maleFace/StaticMeshes/maleFace.maleFace",
+      "bodyScale": {
+        "x": 1,
+        "z": 0.98,
+        "y": 1
+      }
+    },
+    {
+      "id": "w5",
+      "name": "정민석",
+      "place": "206호 다방 오후",
+      "person": "정민석",
+      "time": "18:25",
+      "detail": "여기서 버스를 기다렸습니다.",
+      "position": {
+        "x": -3460,
+        "y": 3410,
+        "z": 574.0
+      },
+      "yaw": 270,
+      "seated": true,
+      "questions": [
+        {
+          "id": "routine",
+          "text": "그날 이곳에서 무엇을 하셨나요?",
+          "answer": "커피가 나올 때까지 신문을 읽었습니다.",
+          "grants": "statement5"
+        },
+        {
+          "id": "follow",
+          "text": "기록과 대조해 보니 기억나는 점이 있나요?",
+          "requires": "order",
+          "answer": "점원이 영수증을 카운터에 올려두는 걸 봤습니다.",
+          "grants": "follow5"
+        }
+      ],
+      "bodyMesh": "/Game/Investigation/Witnesses/CustomerCoat/StaticMeshes/CustomerCoat.CustomerCoat",
+      "headMesh": "/Game/Investigation/Witnesses/maleFace/StaticMeshes/maleFace.maleFace",
+      "bodyScale": {
+        "x": 1,
+        "z": 1.01,
+        "y": 1
+      }
+    },
+    {
+      "id": "w6",
+      "name": "배유진",
+      "place": "206호 다방 오후",
+      "person": "배유진",
+      "time": "18:30",
+      "detail": "창가 자리에 잠시 앉아 있었어요.",
+      "position": {
+        "x": -3300,
+        "y": 3410,
+        "z": 570.0
+      },
+      "yaw": 90,
+      "seated": true,
+      "questions": [
+        {
+          "id": "routine",
+          "text": "그날 이곳에서 무엇을 하셨나요?",
+          "answer": "메모를 두고 간 걸 나중에 알았어요.",
+          "grants": "statement6"
+        },
+        {
+          "id": "follow",
+          "text": "기록과 대조해 보니 기억나는 점이 있나요?",
+          "requires": "note",
+          "answer": "메모의 약속 시간이 실제 만난 시각인지는 모르겠어요.",
+          "grants": "follow6"
+        }
+      ],
+      "bodyMesh": "/Game/Investigation/Witnesses/DaywearSeated/StaticMeshes/DaywearSeated.DaywearSeated",
+      "headMesh": "/Game/Investigation/Witnesses/femaleFace/StaticMeshes/femaleFace.femaleFace",
+      "bodyScale": {
+        "x": 1,
+        "z": 0.96,
+        "y": 1
+      }
+    },
+    {
+      "id": "w7",
+      "name": "오경수",
+      "place": "정각 복싱클럽",
+      "person": "오경수",
+      "time": "18:35",
+      "detail": "저녁 훈련 준비를 돕고 있었어요.",
+      "position": {
+        "x": 730,
+        "y": 1619,
+        "z": 611.0
+      },
+      "yaw": 90,
+      "seated": false,
+      "questions": [
+        {
+          "id": "routine",
+          "text": "그날 이곳에서 무엇을 하셨나요?",
+          "answer": "출입대장과 훈련 명부는 따로 썼습니다.",
+          "grants": "statement7"
+        },
+        {
+          "id": "follow",
+          "text": "기록과 대조해 보니 기억나는 점이 있나요?",
+          "requires": "entry",
+          "answer": "출입 기록은 본인이 적습니다. 빈칸은 확인이 더 필요해요.",
+          "grants": "follow7"
+        }
+      ],
+      "bodyMesh": "/Game/Investigation/Witnesses/Trainer/StaticMeshes/Trainer.Trainer",
+      "headMesh": "/Game/Investigation/Witnesses/maleFace/StaticMeshes/maleFace.maleFace",
+      "bodyScale": {
+        "x": 1,
+        "z": 1.05,
+        "y": 1
+      }
+    },
+    {
+      "id": "o_phone",
+      "name": "휴대전화",
+      "place": "202호 다온 통신",
+      "person": "이태호",
+      "time": "17:40",
+      "detail": "전원이 꺼진 전시용 단말기. 가격 스티커가 붙어 있다.",
+      "grants": "",
+      "phone": true,
+      "position": {
+        "x": 1349,
+        "y": -1278,
+        "z": 610
+      },
+      "yaw": 0
+    },
+    {
+      "id": "o_repair",
+      "name": "수리 접수증",
+      "place": "202호 다온 통신",
+      "person": "이태호",
+      "time": "17:40",
+      "detail": "배터리 교체 접수. 인수 확인 칸은 비어 있다.",
+      "grants": "repair",
+      "phone": false,
+      "position": {
+        "x": 1310,
+        "y": -1109,
+        "z": 601
+      },
+      "yaw": 0
+    },
+    {
+      "id": "o_receipt",
+      "name": "구매 영수증",
+      "place": "203호 분홍찬장",
+      "person": "윤소라",
+      "time": "17:55",
+      "detail": "겨울 행사 핸드크림 한 개가 계산되었다.",
+      "grants": "receipt",
+      "phone": false,
+      "position": {
+        "x": 1308,
+        "y": -568,
+        "z": 601
+      },
+      "yaw": 0
+    },
+    {
+      "id": "o_beautymemo",
+      "name": "진열 메모",
+      "place": "203호 분홍찬장",
+      "person": "윤소라",
+      "time": "17:55",
+      "detail": "테스터를 닫고 진열대를 닦아 달라는 직원용 메모.",
+      "grants": "",
+      "phone": false,
+      "position": {
+        "x": 1350,
+        "y": -777,
+        "z": 607
+      },
+      "yaw": 0
+    },
+    {
+      "id": "o_shoe",
+      "name": "상품 구매 기록",
+      "place": "204호 나란 구두",
+      "person": "한도진",
+      "time": "18:05",
+      "detail": "갈색 구두 수선 항목에 동그라미가 남아 있다.",
+      "grants": "shoe",
+      "phone": false,
+      "position": {
+        "x": 1309,
+        "y": 230,
+        "z": 601
+      },
+      "yaw": 0
+    },
+    {
+      "id": "o_news",
+      "name": "금요일 신문",
+      "place": "205호 갈피 서점",
+      "person": "문서영",
+      "time": "18:10",
+      "detail": "2014년 11월 21일자 지역 신문. 상가 행사 기사에 접힌 자국이 있다.",
+      "grants": "news",
+      "phone": false,
+      "position": {
+        "x": -2559,
+        "y": 2490,
+        "z": 601
+      },
+      "yaw": 0
+    },
+    {
+      "id": "o_order",
+      "name": "주문 영수증",
+      "place": "206호 다방 오후",
+      "person": "김은재",
+      "time": "18:20",
+      "detail": "커피 두 잔이 한 주문으로 기록되어 있다.",
+      "grants": "order",
+      "phone": false,
+      "position": {
+        "x": -3044,
+        "y": 3380,
+        "z": 601
+      },
+      "yaw": 0
+    },
+    {
+      "id": "o_note",
+      "name": "손님이 남긴 메모",
+      "place": "206호 다방 오후",
+      "person": "배유진",
+      "time": "18:30",
+      "detail": "접힌 메모에 저녁 약속 시각과 상가 북쪽이라는 글자가 남아 있다.",
+      "grants": "note",
+      "phone": false,
+      "position": {
+        "x": -3450,
+        "y": 3355,
+        "z": 577
+      },
+      "yaw": 0
+    },
+    {
+      "id": "o_roster",
+      "name": "회원 명부",
+      "place": "정각 복싱클럽",
+      "person": "오경수",
+      "time": "18:35",
+      "detail": "금요일 저녁 훈련반 명단. 출석 확인이 끝나지 않았다.",
+      "grants": "roster",
+      "phone": false,
+      "position": {
+        "x": 680,
+        "y": 1515,
+        "z": 612
+      },
+      "yaw": 0
+    },
+    {
+      "id": "o_entry",
+      "name": "출입 기록",
+      "place": "정각 복싱클럽",
+      "person": "오경수",
+      "time": "18:35",
+      "detail": "마감 직전의 한 줄에 입장 시각만 있고 퇴장 칸이 비어 있다.",
+      "grants": "entry",
+      "phone": false,
+      "position": {
+        "x": 842,
+        "y": 1540,
+        "z": 611
+      },
+      "yaw": 0
+    }
+  ]
+}

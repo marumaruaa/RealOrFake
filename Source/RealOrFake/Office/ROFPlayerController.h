@@ -29,6 +29,10 @@ public:
 	UFUNCTION(BlueprintPure, Category="ROF|UI") bool IsWorkOpen() const;
 	UFUNCTION(BlueprintCallable, Category="ROF|UI") void OpenWork(AROFComputerTerminal* Terminal);
 	UFUNCTION(BlueprintCallable, Category="ROF|UI") void CloseWork();
+UPROPERTY(Transient, BlueprintReadOnly) TObjectPtr<class UROFFieldPanel> FieldPanel;
+ void OpenField(class AROFFieldSubject* Subject);
+ UFUNCTION(BlueprintCallable) void CloseField();
+ void ToggleJournal();
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;

@@ -1,5 +1,6 @@
 #include "ROFPlayerController.h"
 #include "ROFInteractionComponent.h"
+#include "Investigation/ROFInvestigation.h"
 #include "ROFComputerTerminal.h"
 #include "ROFWorkWidget.h"
 #include "ROFPromptWidget.h"
@@ -33,7 +34,8 @@ void AROFPlayerController::BeginPlay()
 	GetGameInstance()->GetSubsystem<UROFStoryState>()->bTravelPending=false;
 	if (IsLocalController())
 	{
-		PromptWidget = CreateWidget<UROFPromptWidget>(this, UROFPromptWidget::StaticClass());
+		GetGameInstance()->GetSubsystem<UROFFieldJournal>()->Enter(GetWorld());
+        PromptWidget = CreateWidget<UROFPromptWidget>(this, UROFPromptWidget::StaticClass());
 		if (PromptWidget) PromptWidget->AddToViewport(0);
 		SetInputMode(FInputModeGameOnly());
 	}
@@ -42,12 +44,14 @@ void AROFPlayerController::BeginPlay()
 void AROFPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
-	InputComponent->BindKey(EKeys::E, IE_Pressed, this, &AROFPlayerController::HandleInteract);
+	InputComponent->BindKey(EKeys::Tab, IE_Pressed, this, &AROFPlayerController::ToggleJournal);
+    InputComponent->BindKey(EKeys::E, IE_Pressed, this, &AROFPlayerController::HandleInteract);
 }
 
 void AROFPlayerController::HandleInteract()
 {
-	if (bWorkOpen) CloseWork();
+	if (FieldPanel) return;
+    if (bWorkOpen) CloseWork();
 	else if (WorkCinematic->State==EROFWorkState::Exploring) Interaction->TryInteract();
 }
 
@@ -59,7 +63,7 @@ bool AROFPlayerController::IsWorkOpen() const
 void AROFPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
-	if (!IsLocalController()) return;
+	if (!IsLocalController() || FieldPanel) return;
 	Interaction->InteractionDistance=Cast<AROFThirdPersonCharacter>(GetPawn())?650.f:250.f;
 	if (bOwnsInputLock && (!IsValid(ActiveTerminal) || !GetPawn()))
 	{
@@ -170,6 +174,7 @@ void AROFPlayerController::HandleVerdict(EROFVerdict Verdict)
 
 void AROFPlayerController::OnUnPossess()
 {
+	CloseField();
 	WorkCinematic->ResetPresentation();
 	ReleaseWorkSession(false);
 	Super::OnUnPossess();
@@ -179,6 +184,58 @@ void AROFPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 {
 	WorkCinematic->ResetPresentation();
 	ReleaseWorkSession(false);
-	if (PromptWidget) PromptWidget->RemoveFromParent();
+	if (PromptWidget)
+		PromptWidget->RemoveFromParent();
+	CloseField();
 	Super::EndPlay(Reason);
+}
+
+void AROFPlayerController::ToggleJournal()
+{
+	if (FieldPanel)
+		CloseField();
+	else
+		OpenField(nullptr);
+}
+void AROFPlayerController::OpenField(AROFFieldSubject *Subject)
+{
+	if (FieldPanel || IsWorkOpen() || !GetPawn() || !IsLocalController())
+		return;
+	FieldPanel = CreateWidget<UROFFieldPanel>(this);
+	if (!FieldPanel)
+		return;
+	FieldPanel->Subject = Subject;
+	FieldPanel->SetIsFocusable(true);
+	FieldPanel->AddToViewport(50);
+	FieldPanel->Draw();
+	bPreviousCursor = bShowMouseCursor;
+	bShowMouseCursor = true;
+	FlushPressedKeys();
+	if (ACharacter *FieldCharacter = Cast<ACharacter>(GetPawn()))
+	{
+		FieldCharacter->StopJumping();
+		FieldCharacter->GetCharacterMovement()->StopMovementImmediately();
+	}
+	SetIgnoreMoveInput(true);
+	SetIgnoreLookInput(true);
+	if (PromptWidget)
+		PromptWidget->SetVisibility(ESlateVisibility::Collapsed);
+	FInputModeUIOnly Mode;
+	Mode.SetWidgetToFocus(FieldPanel->TakeWidget());
+	SetInputMode(Mode);
+	FieldPanel->SetKeyboardFocus();
+}
+void AROFPlayerController::CloseField()
+{
+	if (!FieldPanel)
+		return;
+	FieldPanel->RemoveFromParent();
+	FieldPanel = nullptr;
+	SetIgnoreMoveInput(false);
+	SetIgnoreLookInput(false);
+	bShowMouseCursor = bPreviousCursor;
+	FlushPressedKeys();
+	SetInputMode(FInputModeGameOnly());
+	if (PromptWidget)
+		PromptWidget->SetVisibility(ESlateVisibility::HitTestInvisible);
 }

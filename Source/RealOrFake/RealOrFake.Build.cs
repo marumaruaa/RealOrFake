@@ -6,7 +6,8 @@ public class RealOrFake : ModuleRules
 {
 	public RealOrFake(ReadOnlyTargetRules Target) : base(Target)
 	{
-		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		RuntimeDependencies.Add("$(ProjectDir)/Content/Investigation/*.json", StagedFileType.UFS);
+        PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
 		PublicDependencyModuleNames.AddRange(new string[] {
 			"Core",
@@ -22,7 +23,7 @@ public class RealOrFake : ModuleRules
 			"Slate"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "SlateCore", "MediaAssets", "AudioMixer" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "SlateCore", "MediaAssets", "AudioMixer", "Json", "JsonUtilities" });
 
 		PublicIncludePaths.AddRange(new string[] {
 			"RealOrFake",
