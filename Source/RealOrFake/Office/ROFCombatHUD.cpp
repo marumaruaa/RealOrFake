@@ -21,7 +21,7 @@ void AROFCombatHUD::DrawHUD()
     DrawHealth(TEXT("QUINN"), 32, Canvas->ClipY-48, 200, Player);
     if (Player->Health <= 0 || Mode->bEncounterCleared)
         DrawText(Player->Health <= 0 ? TEXT("DEFEATED - RETRYING") : TEXT("COMBAT COMPLETE"), FLinearColor::White, Canvas->ClipX*.4f, Canvas->ClipY*.25f, nullptr, 1.5f);
-    else
+    else if (Mode->Remaining > 0)
     {
         const int32 Zone = Mode->ZoneAt(Player->GetActorLocation());
         FString Status = FString::Printf(TEXT("GUARDS LEFT  %d / 6"),Mode->Remaining);

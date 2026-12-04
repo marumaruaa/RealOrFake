@@ -1,4 +1,11 @@
 #include "ROFInvestigation.h"
+#include "GameFramework/WorldSettings.h"
+#include "UI/CaseType.h"
+#include "UI/SCaseSurface.h"
+#include "UI/CaseExhibit.h"
+#include "Sound/SoundWave.h"
+#include "Brushes/SlateColorBrush.h"
+#include "Brushes/SlateNoResource.h"
 #include "Office/ROFPlayerController.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -46,6 +53,7 @@ void UROFFieldJournal::Enter(UWorld *World)
 		if (Cases[i].Map != MapName)
 			continue;
 		CurrentIndex = i;
+        if (World->GetWorldSettings()->ActorHasTag(TEXT("SuspendFieldPopulation"))) return;
 		if (UGameplayStatics::GetActorOfClass(World, AROFFieldSubject::StaticClass()))
 			return;
 		const FString Period = Periods.FindRef(Cases[i].Id);
@@ -84,7 +92,7 @@ bool UROFFieldJournal::Collect(const FString &Id, const FFieldSubject &Subject, 
 	if (!Acquire(Id))
 		return false;
 	Records.Add({Current()->Id, Subject.Name, Subject.Place, Subject.Person, Subject.Time, Current()->Date, Detail,
-	             Subject.IsWitness()});
+	             Subject.IsWitness(), Id});
 	return true;
 }
 AROFFieldSubject::AROFFieldSubject()
@@ -209,39 +217,60 @@ void AROFFieldSubject::Interact_Implementation(APlayerController *Player)
 static const FLinearColor FieldCream(0.9f, 0.86f, 0.73f), FieldGold(0.85f, 0.65f, 0.32f);
 TSharedRef<SWidget> UROFFieldPanel::RebuildWidget()
 {
-	return SNew(SBox)
-	    .HAlign(HAlign_Center)
-	    .VAlign(VAlign_Center)[SNew(SBox).WidthOverride(680).MaxDesiredHeight(
-	        540)[SNew(SBorder)
-	                 .BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
-	                 .BorderBackgroundColor(FLinearColor(0.025f, 0.035f, 0.039f, 0.98f))
-	                 .Padding(24)[SNew(SScrollBox) + SScrollBox::Slot()[SAssignNew(Lines, SVerticalBox)]]]];
+	const bool Dialogue = Subject && Subject->Data.IsWitness();
+    const ECaseSurface Surface = Dialogue ? ECaseSurface::Subtitle : bAnalysis ? ECaseSurface::Cork :
+        Subject ? ECaseSurface::Sheet : ECaseSurface::Notebook;
+    const bool Receipt = Subject && (Subject->Data.Id == TEXT("o_order") || Subject->Data.Id == TEXT("o_receipt"));
+    OpenTime = FPlatformTime::Seconds();
+    Cue(TEXT("Page"));
+    return SNew(SBox).HAlign(HAlign_Center).VAlign(Dialogue ? VAlign_Bottom : VAlign_Center)
+        .Padding(FMargin(20,12,20,Dialogue ? 24 : 12))
+        [SNew(SBox).WidthOverride(Dialogue ? 880 : bAnalysis ? 960 : Receipt ? 460 : 740).MaxDesiredHeight(Dialogue ? 510 : 670)
+         [SNew(SCaseSurface).Surface(Surface)
+          [SNew(SBox).Padding(FMargin(36,18))
+           [SAssignNew(Scroll,SScrollBox) + SScrollBox::Slot()[SAssignNew(Lines,SVerticalBox)]]]]];
 }
 void UROFFieldPanel::ReleaseSlateResources(bool ReleaseChildren)
 {
 	Super::ReleaseSlateResources(ReleaseChildren);
 	Lines.Reset();
+    Scroll.Reset();
 }
 void UROFFieldPanel::Line(const FString &Text, float Size, FLinearColor Color)
 {
-	Lines->AddSlot().AutoHeight().Padding(4, 4)[SNew(STextBlock)
-	                                                .Text(FText::FromString(Text))
-	                                                .Font(FCoreStyle::GetDefaultFontStyle("Regular", Size))
-	                                                .ColorAndOpacity(Color)
-	                                                .AutoWrapText(true)];
+	const bool Dialogue = Subject && Subject->Data.IsWitness();
+    const bool Paper = !bAnalysis && !Dialogue;
+    auto Face = Size <= 14 ? CaseType::Record : Dialogue ? CaseType::Dialogue : CaseType::Print;
+    if (!Subject && !bAnalysis && Size >= 24) Face = CaseType::Pen;
+    if (Subject && !Dialogue && (Subject->Data.Id == TEXT("o_note") || Subject->Data.Id == TEXT("o_beautymemo") || Subject->Data.Id == TEXT("o_entry")) && Size >= 17)
+        Face = CaseType::Pen;
+    if (Paper) Color = Size <= 14 ? FLinearColor(.15f,.19f,.17f) : FLinearColor(.045f,.039f,.03f);
+    auto Font = CaseType::Font(Face,(bZoom ? 1.35f : 1.f)*Size);
+    Font.LetterSpacing = Size <= 14 ? 32 : 0;
+    Lines->AddSlot().AutoHeight().Padding(5, Size >= 23 ? 7 : 3)
+        [SNew(STextBlock).Text(FText::FromString(Text)).Font(Font).ColorAndOpacity(Color)
+         .LineHeightPercentage(1.16f).AutoWrapText(true)];
 }
 void UROFFieldPanel::Button(const FString &Text, TFunction<void()> Action)
 {
-	Lines->AddSlot().AutoHeight().Padding(3, 3)[SNew(SButton)
-	                                                .ContentPadding(FMargin(9, 5))
-	                                                .ButtonColorAndOpacity(FLinearColor(0.14f, 0.19f, 0.19f))
-	                                                .OnClicked_Lambda([Action]() {
+	static const FButtonStyle ActionStyle = [] {
+        FButtonStyle Result;
+        Result.SetNormal(FSlateNoResource());
+        Result.SetHovered(FSlateColorBrush(FLinearColor(.48f,.5f,.42f,.24f)));
+        Result.SetPressed(FSlateColorBrush(FLinearColor(.45f,.51f,.44f,.38f)));
+        return Result;
+    }();
+    Lines->AddSlot().AutoHeight().Padding(3, 3)[SNew(SButton).ButtonStyle(&ActionStyle)
+	                                                .HAlign(HAlign_Fill).ContentPadding(FMargin(8, 3))
+	                                                .ButtonColorAndOpacity(FLinearColor::White)
+	                                                .OnClicked_Lambda([this,Action]() {
+                                                    Cue(TEXT("Select"));
 		                                                Action();
 		                                                return FReply::Handled();
 	                                                })[SNew(STextBlock)
 	                                                       .Text(FText::FromString(Text))
-	                                                       .ColorAndOpacity(FieldCream)
-	                                                       .Font(FCoreStyle::GetDefaultFontStyle("Regular", 15))
+	                                                       .ColorAndOpacity(bAnalysis || (Subject && Subject->Data.IsWitness()) ? FieldCream : FLinearColor(.08f,.16f,.16f))
+	                                                       .Font(CaseType::Font(CaseType::Dialogue,15))
 	                                                       .AutoWrapText(true)]];
 }
 void UROFFieldPanel::SelectQuestion(int32 Index)
@@ -266,21 +295,37 @@ void UROFFieldPanel::Draw()
 	auto *C = J->Current();
 	if (!C)
 		return;
-	Line(C->Title + TEXT("   /   ") + C->Date, 14, FieldGold);
+	if (!Subject || !Subject->Data.IsWitness()) Line(C->Title + TEXT("   /   ") + C->Date, 14, FieldGold);
 	auto Meta = [this, C](const FFieldSubject &S) {
 		Line(S.Place + TEXT("   ·   ") + S.Person + TEXT("   ·   ") + C->Date + TEXT(" ") + S.Time, 13, FieldGold);
 	};
-	if (Subject)
+	if (bAnalysis) DrawBoard(*J);
+ else if (Subject)
 	{
 		const auto &S = Subject->Data;
-		Line(S.IsWitness()        ? TEXT("면담 기록")
-		     : S.Grants.IsEmpty() ? TEXT("일반 조사물")
-		                          : TEXT("물적 증거"),
-		     14, FieldGold);
-		Line(S.Name, 26, FieldCream);
-		Meta(S);
-		Line(Reply.IsEmpty() ? S.Detail : Reply, 18, FieldCream);
 		if (S.IsWitness())
+        {
+            Line(S.Name, 15, FieldGold);
+            Line(Reply.IsEmpty() ? S.Detail : Reply, 21, FieldCream);
+        }
+        else
+        {
+            const bool Receipt = S.Id == TEXT("o_order") || S.Id == TEXT("o_receipt");
+            const bool News = S.Id == TEXT("o_news");
+            const bool Ledger = S.Id == TEXT("o_entry") || S.Id == TEXT("o_roster") || S.Id == TEXT("o_shoe");
+            Line(News ? TEXT("상 가 일 보") : S.Place, News ? 34 : 21, FieldCream);
+            Line(News ? C->Date : S.Name, News ? 14 : 27, FieldCream);
+            Line(TEXT("━━━━━━━━━━━━━━━━━━━━━━━━━━"), 12, FieldGold);
+            if (Receipt) Line(TEXT("거래 일자     ") + C->Date + TEXT("     ") + S.Time,14,FieldGold);
+            else if (Ledger) Line(TEXT("기록 일시     ") + C->Date + TEXT("     ") + S.Time,14,FieldGold);
+            else if (S.Id == TEXT("o_repair")) Line(TEXT("접수 일시     ") + C->Date + TEXT("     ") + S.Time,14,FieldGold);
+            if (Receipt || Ledger || S.Id == TEXT("o_repair")) Line(S.Place + TEXT("   ·   ") + S.Person,13,FieldGold);
+            else Meta(S);
+            if (News) Line(S.Name,24,FieldCream);
+            Lines->AddSlot().AutoHeight().Padding(4,8)[MakeExhibitBody(S.Id,S.Detail,bZoom ? 1.35f : 1.f)];
+            Button(bZoom ? TEXT("−  원래 크기") : TEXT("＋  확대해서 보기"), [this] { bZoom = !bZoom; Draw(); });
+        }
+        if (S.IsWitness())
 		{
 			for (int32 i = 0; i < S.Questions.Num(); ++i)
 			{
@@ -302,9 +347,12 @@ void UROFFieldPanel::Draw()
 	else
 	{
 		Line(TEXT("탐정의 단서 수첩"), 26, FieldCream);
+        Tabs();
+        if (Page == 2) DrawResults(*J);
 		for (bool Witness : {false, true})
 		{
-			Line(Witness ? TEXT("인물 증언") : TEXT("물적 증거"), 19, FieldGold);
+			if (Page != (Witness ? 1 : 0)) continue;
+            Line(Witness ? TEXT("인물 증언") : TEXT("물적 증거"), 19, FieldGold);
 			int32 Count = 0;
 			for (const auto &Note : J->Notes())
 			{
@@ -321,15 +369,64 @@ void UROFFieldPanel::Draw()
 				Line(TEXT("기록 없음"), 15, FieldCream);
 		}
 	}
+	if (bAnalysis)
+        DrawResults(*J);
 	Button(TEXT("기록 덮기   ·   Esc"),
-	       [this]() { CastChecked<AROFPlayerController>(GetOwningPlayer())->CloseField(); });
+	       [this]() { RequestClose(); });
 }
 FReply UROFFieldPanel::NativeOnPreviewKeyDown(const FGeometry &G, const FKeyEvent &E)
 {
-	if (E.GetKey() == EKeys::Escape || (!Subject && E.GetKey() == EKeys::Tab))
+	if (E.GetKey() == EKeys::Escape || (!Subject && !bAnalysis && E.GetKey() == EKeys::Tab))
 	{
-		CastChecked<AROFPlayerController>(GetOwningPlayer())->CloseField();
+		RequestClose();
 		return FReply::Handled();
 	}
 	return Super::NativeOnPreviewKeyDown(G, E);
+}
+
+void UROFFieldPanel::Tabs()
+{
+    auto Row = SNew(SHorizontalBox);
+    Lines->AddSlot().AutoHeight().Padding(3,8)[Row];
+    static const FButtonStyle TabStyle = [] {
+        FButtonStyle S;
+        S.SetNormal(FSlateColorBrush(FLinearColor::White));
+        S.SetHovered(FSlateColorBrush(FLinearColor(.92f,.89f,.79f)));
+        S.SetPressed(FSlateColorBrush(FLinearColor(.85f,.8f,.7f)));
+        return S;
+    }();
+    const TCHAR* Titles[] = {TEXT("물적 증거"),TEXT("인물 진술"),TEXT("추론 기록")};
+    for (int32 Index = 0; Index < 3; ++Index)
+        Row->AddSlot().AutoWidth().Padding(2)[SNew(SButton).ButtonStyle(&TabStyle)
+            .ButtonColorAndOpacity(Index == Page ? FLinearColor(.26f,.35f,.31f) : FLinearColor(.63f,.59f,.48f))
+            .ContentPadding(FMargin(15,5)).OnClicked_Lambda([this, Index] {
+                Page = Index; Cue(TEXT("Page")); Draw(); return FReply::Handled();
+            })[SNew(STextBlock).Font(CaseType::Font(CaseType::Pen,21)).ColorAndOpacity(Index == Page ? FLinearColor::White : FLinearColor(.06f,.05f,.04f)).Text(FText::FromString(Titles[Index]))]];
+}
+
+void UROFFieldPanel::Cue(const TCHAR* Name)
+{
+    const FString Path = FString(TEXT("/Game/RealOrFake/CaseAudio/")) + Name + TEXT(".") + Name;
+    if (auto* Sound = LoadObject<USoundWave>(nullptr,*Path))
+        UGameplayStatics::PlaySound2D(this, Sound, .48f);
+}
+
+void UROFFieldPanel::RequestClose()
+{
+    if (bClosing) return;
+    bClosing = true;
+    CloseTime = FPlatformTime::Seconds();
+    Cue(TEXT("Page"));
+    FTimerHandle Handle;
+    GetWorld()->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this,[this] {
+        if (auto* PC = Cast<AROFPlayerController>(GetOwningPlayer())) PC->CloseField();
+    }), .12f, false);
+}
+
+void UROFFieldPanel::NativeTick(const FGeometry& G,float Dt)
+{
+    Super::NativeTick(G,Dt);
+    const double Now = FPlatformTime::Seconds();
+    const float Alpha = FMath::Clamp(bClosing ? 1.-(Now-CloseTime)/.12 : (Now-OpenTime)/.18,0.,1.);
+    if (!FMath::IsNearlyEqual(GetRenderOpacity(),Alpha)) SetRenderOpacity(Alpha);
 }

@@ -1,4 +1,5 @@
 #include "ROFPromptWidget.h"
+#include "UI/CaseType.h"
 #include "ROFThirdPersonCharacter.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
@@ -12,8 +13,7 @@ void UROFPromptWidget::NativeOnInitialized()
 	UCanvasPanel* Root = WidgetTree->ConstructWidget<UCanvasPanel>();
 	WidgetTree->RootWidget = Root;
 	PromptText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("InteractionPrompt"));
-	FSlateFontInfo Font = PromptText->GetFont();
-	Font.Size = 22;
+	FSlateFontInfo Font = CaseType::Font(CaseType::Dialogue,18);
 	PromptText->SetFont(Font);
 	PromptText->SetShadowOffset(FVector2D(1, 1));
 	PromptText->SetShadowColorAndOpacity(FLinearColor::Black);

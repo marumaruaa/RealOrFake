@@ -62,6 +62,17 @@ struct FFieldSubject
 	}
 };
 USTRUCT()
+struct FFieldInference
+{
+ GENERATED_BODY()
+ UPROPERTY() FString Id;
+ UPROPERTY() FString Evidence;
+ UPROPERTY() FString Testimony;
+ UPROPERTY() FString Kind;
+ UPROPERTY() FString Title;
+ UPROPERTY() FString Detail;
+};
+USTRUCT()
 struct FFieldCase
 {
 	GENERATED_BODY()
@@ -75,11 +86,13 @@ struct FFieldCase
 	FString Date;
 	UPROPERTY()
 	TArray<FFieldSubject> Subjects;
+ UPROPERTY() TArray<FFieldInference> Inferences;
 };
 struct FFieldNote
 {
 	FString CaseId, Name, Place, Person, Time, Date, Detail;
 	bool Witness = false;
+ FString Id;
 };
 UCLASS()
 class UROFFieldJournal : public UGameInstanceSubsystem
@@ -105,6 +118,7 @@ class UROFFieldJournal : public UGameInstanceSubsystem
 		return Records;
 	}
 	bool Acquire(const FString &Id);
+ FString Connect(const FString& Evidence,const FString& Testimony);
 
   private:
 	TArray<FFieldNote> Records;
@@ -151,6 +165,19 @@ class UROFFieldPanel : public UUserWidget
 	UPROPERTY()
 	TObjectPtr<AROFFieldSubject> Subject;
 	void Draw();
+ bool bAnalysis=false;
+    virtual void NativeTick(const FGeometry&, float) override;
+    void RequestClose();
+    void Cue(const TCHAR* Name);
+    int32 Page = 0;
+    bool bZoom = false;
+    bool bClosing = false;
+    TSharedPtr<class SScrollBox> Scroll;
+    double OpenTime = 0, CloseTime = 0;
+    double HighlightTime = -10;
+    void Tabs();
+ UFUNCTION(BlueprintCallable) void PickCard(const FString& Id);
+ UFUNCTION(BlueprintCallable) void ConnectCards();
 	UFUNCTION(BlueprintCallable)
 	void SelectQuestion(int32 Index);
 	virtual TSharedRef<SWidget> RebuildWidget() override;
@@ -159,7 +186,9 @@ class UROFFieldPanel : public UUserWidget
 
   private:
 	TSharedPtr<class SVerticalBox> Lines;
-	FString Reply, Notice;
+	FString Reply, Notice, Evidence, Testimony;
+ void DrawBoard(UROFFieldJournal& Journal);
+ void DrawResults(UROFFieldJournal& Journal);
 	void Line(const FString &Text, float Size, FLinearColor Color);
 	void Button(const FString &Text, TFunction<void()> Action);
 };

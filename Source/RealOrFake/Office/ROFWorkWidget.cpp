@@ -1,4 +1,8 @@
 #include "ROFWorkWidget.h"
+#include "UI/CaseType.h"
+#include "Investigation/ROFInvestigation.h"
+#include "Components/ScrollBox.h"
+#include "Sound/SoundWave.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/Button.h"
@@ -39,7 +43,7 @@ void UROFWorkWidget::NativeOnInitialized()
 	UCanvasPanel* Root = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("WorkRoot"));
 	WidgetTree->RootWidget = Root;
 	UBorder* Backdrop = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("Backdrop"));
-	Backdrop->SetBrushColor(FLinearColor(.006f, .008f, .011f, .98f));
+	Backdrop->SetBrushColor(FLinearColor(.027f, .044f, .052f, .98f));
 	UCanvasPanelSlot* BackgroundSlot = Root->AddChildToCanvas(Backdrop);
 	BackgroundSlot->SetAnchors(FAnchors(0, 0, 1, 1));
 	BackgroundSlot->SetOffsets(FMargin(0));
@@ -52,19 +56,18 @@ void UROFWorkWidget::NativeOnInitialized()
 	{
 		UTextBlock* Label = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), Name);
 		Label->SetText(Text);
-		FSlateFontInfo Font = Label->GetFont();
-		Font.Size = Size;
+		FSlateFontInfo Font = CaseType::Font(FCString::Strcmp(Name,TEXT("TimeStatus")) == 0 || FCString::Strcmp(Name,TEXT("CaseStatus")) == 0 ? CaseType::Record : CaseType::Terminal, Size);
 		Label->SetFont(Font);
 		Label->SetColorAndOpacity(FSlateColor(Color));
 		return Label;
 	};
-	Layout->AddChildToVerticalBox(MakeText(TEXT("Title"), FText::FromString(TEXT("AI HUNTER SYSTEM")), 32, FLinearColor::White))->SetPadding(FMargin(0, 0, 0, 22));
+	Layout->AddChildToVerticalBox(MakeText(TEXT("Title"), FText::FromString(TEXT("영상검증지원실   /   CCTV 자료 판독")), 24, FLinearColor::White))->SetPadding(FMargin(0, 0, 0, 22));
 	UHorizontalBox* CaseRow = WidgetTree->ConstructWidget<UHorizontalBox>();
 	Layout->AddChildToVerticalBox(CaseRow)->SetPadding(FMargin(0, 0, 0, 8));
 	CaseStatus = MakeText(TEXT("CaseStatus"), FText::GetEmpty(), 14, FLinearColor(.5f,.6f,.65f));
 	CaseRow->AddChildToHorizontalBox(CaseStatus)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 	NextButton = WidgetTree->ConstructWidget<UButton>();
-	NextButton->SetContent(MakeText(TEXT("NextCaseLabel"), FText::FromString(TEXT("NEXT CASE")), 12, FLinearColor::White));
+	NextButton->SetContent(MakeText(TEXT("NextCaseLabel"), FText::FromString(TEXT("다음 자료")), 12, FLinearColor::White));
 	NextButton->SetBackgroundColor(FLinearColor(.035f,.041f,.049f));
 	NextButton->OnClicked.AddDynamic(this, &UROFWorkWidget::NextCase);
 	CaseRow->AddChildToHorizontalBox(NextButton);
@@ -84,11 +87,48 @@ void UROFWorkWidget::NativeOnInitialized()
 	VideoImage = WidgetTree->ConstructWidget<UImage>();
 	VideoImage->SetDesiredSizeOverride(FVector2D(1920,1080));
 	VideoScale->SetContent(VideoImage);
-	MediaStatus = MakeText(TEXT("MediaStatus"), FText::FromString(TEXT("NO CASE SELECTED")), 20, FLinearColor(.55f,.65f,.72f));
+	MediaStatus = MakeText(TEXT("MediaStatus"), FText::FromString(TEXT("자료를 선택하세요")), 20, FLinearColor(.55f,.65f,.72f));
 	UOverlaySlot* StatusSlot = VideoOverlay->AddChildToOverlay(MediaStatus);
 	StatusSlot->SetHorizontalAlignment(HAlign_Center);
 	StatusSlot->SetVerticalAlignment(VAlign_Center);
-	UVerticalBoxSlot* VideoSlot = Layout->AddChildToVerticalBox(Video);
+	UHorizontalBox* Workspace = WidgetTree->ConstructWidget<UHorizontalBox>();
+    auto* ScreenSlot = Workspace->AddChildToHorizontalBox(Video);
+    ScreenSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+    UScrollBox* Archive = WidgetTree->ConstructWidget<UScrollBox>();
+    USizeBox* Side = WidgetTree->ConstructWidget<USizeBox>();
+    Side->SetWidthOverride(204);
+    Side->SetContent(Archive);
+    Workspace->AddChildToHorizontalBox(Side)->SetPadding(FMargin(18,0,0,0));
+    auto AddRecord = [&](const FString& Caption,float Size,FLinearColor Color) {
+        auto* Text = WidgetTree->ConstructWidget<UTextBlock>();
+        Text->SetText(FText::FromString(Caption));
+        Text->SetFont(CaseType::Font(CaseType::Terminal,Size));
+        Text->SetAutoWrapText(true);
+        Text->SetColorAndOpacity(Color);
+        Archive->AddChild(Text);
+    };
+    const FLinearColor Heading(.75f,.8f,.76f), Muted(.52f,.61f,.6f);
+    AddRecord(TEXT("수사 기록 열람"),18,Heading);
+    auto* Journal = GetGameInstance()->GetSubsystem<UROFFieldJournal>();
+    if (const auto* File = Journal->Current())
+    {
+        AddRecord(File->Title,15,Heading);
+        AddRecord(File->Date,13,Muted);
+        for (bool Witness : {false,true})
+        {
+            AddRecord(Witness ? TEXT("\n진술 목록") : TEXT("\n물증 목록"),14,Heading);
+            int32 Count = 0;
+            for (const auto& Note : Journal->Notes())
+                if (Note.CaseId == File->Id && Note.Witness == Witness)
+                {
+                    AddRecord(Note.Name,14,Muted);
+                    ++Count;
+                }
+            if (!Count) AddRecord(TEXT("등록 자료 없음"),13,Muted);
+        }
+    }
+    else AddRecord(TEXT("등록 자료 없음"),13,Muted);
+    UVerticalBoxSlot* VideoSlot = Layout->AddChildToVerticalBox(Workspace);
 	VideoSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 	VideoSlot->SetPadding(FMargin(0, 0, 0, 20));
 	Timeline = WidgetTree->ConstructWidget<USlider>(USlider::StaticClass(), TEXT("Timeline"));
@@ -120,8 +160,10 @@ void UROFWorkWidget::NativeOnInitialized()
 	CCTVStyle.SetHovered(FSlateRoundedBoxBrush(FLinearColor(.075f, .09f, .105f), 3.f, FLinearColor(.38f, .45f, .49f), 1.f));
 	CCTVStyle.SetPressed(FSlateRoundedBoxBrush(FLinearColor(.014f, .019f, .024f), 3.f, FLinearColor(.27f, .34f, .38f), 1.f));
 	CCTVStyle.SetDisabled(FSlateRoundedBoxBrush(FLinearColor(.021f, .025f, .03f), 3.f, FLinearColor(.075f, .09f, .105f), 1.f));
-	CCTVStyle.SetNormalPadding(FMargin(12, 12, 12, 14));
-	CCTVStyle.SetPressedPadding(FMargin(12, 15, 12, 11));
+	if (auto* Click = LoadObject<USoundWave>(nullptr,TEXT("/Game/RealOrFake/CaseAudio/Select.Select")))
+        CCTVStyle.PressedSlateSound.SetResourceObject(Click);
+    CCTVStyle.SetNormalPadding(FMargin(8, 6));
+	CCTVStyle.SetPressedPadding(FMargin(8, 7, 8, 5));
 	const auto MakeButton = [this, &MakeText, &CCTVStyle, Choices](const TCHAR* Name, const TCHAR* Caption, float Weight, bool bEnabled)
 	{
 		UBorder* Shadow = WidgetTree->ConstructWidget<UBorder>();
@@ -155,9 +197,9 @@ void UROFWorkWidget::NativeOnInitialized()
 		Separator->SetPadding(FMargin(1, 0));
 		Choices->AddChildToHorizontalBox(Separator)->SetPadding(FMargin(10, 1));
 	};
-	PlayButton = MakeButton(TEXT("PlayButton"), TEXT("PLAY"), 85, true);
-	PauseButton = MakeButton(TEXT("PauseButton"), TEXT("PAUSE"), 85, true);
-	StopButton = MakeButton(TEXT("StopButton"), TEXT("STOP"), 85, true);
+	PlayButton = MakeButton(TEXT("PlayButton"), TEXT("재생"), 85, true);
+	PauseButton = MakeButton(TEXT("PauseButton"), TEXT("일시정지"), 85, true);
+	StopButton = MakeButton(TEXT("StopButton"), TEXT("정지"), 85, true);
 	SpeedButton = MakeButton(TEXT("SpeedButton"), TEXT("1x"), 65, true);
 	RateLabel = Cast<UTextBlock>(SpeedButton->GetContent());
 	SpeedButton->SetToolTipText(FText::FromString(TEXT("지원되는 배속 순환: 0.5x / 1x / 1.5x / 2x")));
@@ -176,7 +218,7 @@ void UROFWorkWidget::NativeOnInitialized()
 	AI->OnClicked.AddDynamic(this, &UROFWorkWidget::SelectAI);
 	Manipulated->OnClicked.AddDynamic(this, &UROFWorkWidget::SelectManipulated);
 	AddSeparator();
-	UButton* Exit = MakeButton(TEXT("ExitButton"), TEXT("EXIT"), 110, true);
+	UButton* Exit = MakeButton(TEXT("ExitButton"), TEXT("닫기"), 110, true);
 	Exit->OnClicked.AddDynamic(this, &UROFWorkWidget::RequestExit);
 	VerdictStatus = MakeText(TEXT("VerdictStatus"), FText::GetEmpty(), 13, FLinearColor(.6f,.7f,.75f));
 	VerdictStatus->SetAutoWrapText(true);
@@ -256,8 +298,8 @@ void UROFWorkWidget::OpenCurrentCase()
 	CurrentCase = CaseList.IsValidIndex(CaseIndex) ? CaseList[CaseIndex] : nullptr;
 	VideoImage->SetVisibility(ESlateVisibility::Hidden);
 	MediaStatus->SetVisibility(ESlateVisibility::HitTestInvisible);
-	MediaStatus->SetText(FText::FromString(TEXT("LOADING...")));
-	CaseStatus->SetText(CurrentCase ? FText::Format(FText::FromString(TEXT("{0} / {1}")), FText::FromName(CurrentCase->CaseId), CurrentCase->Title) : FText::FromString(TEXT("NO CASE")));
+	MediaStatus->SetText(FText::FromString(TEXT("자료 불러오는 중")));
+	CaseStatus->SetText(CurrentCase ? FText::Format(FText::FromString(TEXT("영상 자료   /   {0}     {1}")), FText::FromName(CurrentCase->CaseId), CurrentCase->Title) : FText::FromString(TEXT("NO CASE")));
 	RefreshVerdict();
 	RefreshControls();
 	if (!VideoMID || !CurrentCase || !CurrentCase->VideoSource || !MediaPlayer->OpenSource(CurrentCase->VideoSource)) MediaFailed(TEXT(""));
@@ -267,7 +309,7 @@ void UROFWorkWidget::MediaOpened(FString Url)
 {
 	bMediaReady = true;
 	MediaPlayer->SetLooping(false);
-	MediaStatus->SetText(FText::FromString(TEXT("READY / PRESS PLAY")));
+	MediaStatus->SetText(FText::FromString(TEXT("판독 대기   ·   재생을 눌러 확인")));
 	RefreshControls();
 }
 void UROFWorkWidget::MediaFailed(FString Url)
@@ -308,7 +350,7 @@ void UROFWorkWidget::StopVideo()
 		bStopped = true; bAtEnd = false; PlaybackSeconds = 0;
 		VideoImage->SetVisibility(ESlateVisibility::Hidden);
 		MediaStatus->SetVisibility(ESlateVisibility::HitTestInvisible);
-		MediaStatus->SetText(FText::FromString(TEXT("STOPPED / PRESS PLAY")));
+		MediaStatus->SetText(FText::FromString(TEXT("재생 정지")));
 	}
 	RefreshControls();
 }

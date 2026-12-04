@@ -4,6 +4,7 @@
 #include "ROFCombatHUD.h"
 #include "ROFFractureMonster.h"
 #include "NavigationSystem.h"
+#include "GameFramework/WorldSettings.h"
 
 namespace
 {
@@ -31,6 +32,11 @@ AROFFractureGameMode::AROFFractureGameMode()
 void AROFFractureGameMode::StartPlay()
 {
     Super::StartPlay();
+    if (GetWorld()->GetWorldSettings()->ActorHasTag(TEXT("SuspendFieldPopulation")))
+    {
+        Remaining = 0;
+        return;
+    }
     auto* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
     for (int32 Zone=0; Zone<UE_ARRAY_COUNT(Rooms); ++Zone)
     {

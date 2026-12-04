@@ -31,6 +31,13 @@
           "requires": "repair",
           "answer": "접수증 시간은 접수할 때 제가 쓴 거예요. 찾으러 온 시간은 아닙니다.",
           "grants": "follow0"
+        },
+        {
+          "text": "접수 뒤에 전화기를 찾아가는 모습도 직접 보셨나요?",
+          "requires": "analysis.repair",
+          "id": "board",
+          "grants": "analysis.repair.response",
+          "answer": "접수는 제가 받았지만 수령하는 모습은 보지 못했어요."
         }
       ],
       "bodyMesh": "/Game/Investigation/Witnesses/Oxford/StaticMeshes/Oxford.Oxford",
@@ -186,6 +193,13 @@
           "grants": "cafeSeat",
           "answer": "창가 두 자리 중 벽 쪽이었어요. 제가 주문지를 정리할 때도 앉아 있었습니다.",
           "text": "손님은 신문을 어디서 읽고 있었나요?"
+        },
+        {
+          "text": "영수증에는 한 건인데, 두 번이라고 기억한 이유가 있나요?",
+          "requires": "analysis.cafe",
+          "id": "board",
+          "grants": "analysis.cafe.response",
+          "answer": "주문 소리를 두 번 들었어요. 따로 계산하는 건 보지 못했습니다."
         }
       ],
       "bodyMesh": "/Game/Investigation/Witnesses/Barista/StaticMeshes/Barista.Barista",
@@ -297,6 +311,13 @@
           "requires": "entry",
           "answer": "출입 기록은 본인이 적습니다. 빈칸은 확인이 더 필요해요.",
           "grants": "follow7"
+        },
+        {
+          "text": "퇴장 칸이 비었다는 사실을 확인해 줄 사람이 있나요?",
+          "requires": "analysis.exit",
+          "id": "board",
+          "grants": "analysis.exit.response",
+          "answer": "제가 확인한 것은 빈칸뿐입니다. 훈련이 끝날 때 출석부를 따로 대조하지는 않았어요."
         }
       ],
       "bodyMesh": "/Game/Investigation/Witnesses/Trainer/StaticMeshes/Trainer.Trainer",
@@ -409,7 +430,7 @@
       "place": "206호 다방 오후",
       "person": "김은재",
       "time": "18:20",
-      "detail": "커피 두 잔이 한 주문으로 기록되어 있다.",
+      "detail": "마감 영수증. 해당 테이블의 저녁 주문 합계는 한 건이고, 커피 두 잔이 함께 계산됐다.",
       "grants": "order",
       "phone": false,
       "position": {
@@ -466,6 +487,32 @@
         "z": 611
       },
       "yaw": 0
+    }
+  ],
+  "inferences": [
+    {
+      "id": "analysis.cafe",
+      "detail": "김은재는 두 번 주문받았다고 기억한다. 마감 영수증에 집계된 주문은 한 건이다. 주문과 결제를 따로 기억하는지 확인할 필요가 있다.",
+      "testimony": "statement4",
+      "title": "같은 테이블의 주문 횟수",
+      "evidence": "order",
+      "kind": "모순"
+    },
+    {
+      "id": "analysis.repair",
+      "detail": "배터리 교체 요청과 접수 시각은 일치하지만 인수 확인은 비어 있다. 이 기록만으로 손님이 다시 온 시각을 정할 수 없다.",
+      "testimony": "statement0",
+      "title": "접수 시각과 수령 시각의 차이",
+      "evidence": "repair",
+      "kind": "추론"
+    },
+    {
+      "id": "analysis.exit",
+      "detail": "훈련 명부와 출입대장은 별도로 작성됐다. 퇴장 칸이 비었다는 사실만으로 마감 때까지 남아 있었다고 단정할 수 없다.",
+      "testimony": "statement7",
+      "title": "빈 퇴장 칸의 의미",
+      "evidence": "entry",
+      "kind": "추론"
     }
   ]
 }

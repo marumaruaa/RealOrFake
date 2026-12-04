@@ -30,7 +30,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="ROF|UI") void OpenWork(AROFComputerTerminal* Terminal);
 	UFUNCTION(BlueprintCallable, Category="ROF|UI") void CloseWork();
 UPROPERTY(Transient, BlueprintReadOnly) TObjectPtr<class UROFFieldPanel> FieldPanel;
- void OpenField(class AROFFieldSubject* Subject);
+ void OpenField(class AROFFieldSubject* Subject, bool bAnalysis=false);
  UFUNCTION(BlueprintCallable) void CloseField();
  void ToggleJournal();
 protected:

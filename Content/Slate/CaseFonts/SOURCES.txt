@@ -1,0 +1,6 @@
+Fonts distributed unchanged under SIL Open Font License 1.1. Commercial use and bundling in games are permitted with the accompanying notices. Font files may not be sold by themselves. See each family license in this directory.
+Pretendard Regular — https://github.com/orioncactus/pretendard/tree/main/packages/pretendard/dist/public/static
+Noto Sans KR — https://github.com/google/fonts/tree/main/ofl/notosanskr
+Nanum Myeongjo — https://github.com/google/fonts/tree/main/ofl/nanummyeongjo
+Nanum Pen Script — https://github.com/google/fonts/tree/main/ofl/nanumpenscript
+D2Coding Regular — https://github.com/naver/d2-coding-font/releases/tag/VER1.4.0

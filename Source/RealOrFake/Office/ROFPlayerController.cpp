@@ -197,7 +197,7 @@ void AROFPlayerController::ToggleJournal()
 	else
 		OpenField(nullptr);
 }
-void AROFPlayerController::OpenField(AROFFieldSubject *Subject)
+void AROFPlayerController::OpenField(AROFFieldSubject *Subject, bool bAnalysis)
 {
 	if (FieldPanel || IsWorkOpen() || !GetPawn() || !IsLocalController())
 		return;
@@ -205,6 +205,7 @@ void AROFPlayerController::OpenField(AROFFieldSubject *Subject)
 	if (!FieldPanel)
 		return;
 	FieldPanel->Subject = Subject;
+ FieldPanel->bAnalysis = bAnalysis;
 	FieldPanel->SetIsFocusable(true);
 	FieldPanel->AddToViewport(50);
 	FieldPanel->Draw();

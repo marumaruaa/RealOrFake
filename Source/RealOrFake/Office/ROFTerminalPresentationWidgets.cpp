@@ -6,6 +6,7 @@
 #include "Components/VerticalBoxSlot.h"
 #include "Components/TextBlock.h"
 #include "InputCoreTypes.h"
+#include "UI/CaseType.h"
 
 void UROFBootWidget::NativeOnInitialized()
 {
@@ -17,9 +18,9 @@ void UROFBootWidget::NativeOnInitialized()
 	WidgetTree->RootWidget=Panel;
 	UVerticalBox* Lines=WidgetTree->ConstructWidget<UVerticalBox>(); Panel->SetContent(Lines);
 	UTextBlock* Title=WidgetTree->ConstructWidget<UTextBlock>();
-	Title->SetText(FText::FromString(TEXT("AI HUNTER SYSTEM")));
+	Title->SetText(FText::FromString(TEXT("영상검증지원실")));
 	Title->SetColorAndOpacity(FLinearColor(.6f,.85f,.9f,1));
-	FSlateFontInfo Font=Title->GetFont(); Font.Size=30; Title->SetFont(Font);
+	FSlateFontInfo Font=CaseType::Font(CaseType::Terminal,26); Title->SetFont(Font);
 	Lines->AddChildToVerticalBox(Title)->SetPadding(FMargin(0,70,0,32));
 	StatusText=WidgetTree->ConstructWidget<UTextBlock>();
 	Font.Size=19; StatusText->SetFont(Font);
@@ -29,7 +30,7 @@ void UROFBootWidget::NativeOnInitialized()
 }
 void UROFBootWidget::SetProgress(float Progress)
 {
-	if (StatusText) StatusText->SetText(FText::FromString(Progress<.45f?TEXT("INITIALIZING TERMINAL..."):Progress<.95f?TEXT("CONNECTING EVIDENCE ARCHIVE..."):TEXT("SESSION READY")));
+	if (StatusText) StatusText->SetText(FText::FromString(Progress<.45f?TEXT("업무 단말기 준비 중"):Progress<.95f?TEXT("영상 자료실 연결 중"):TEXT("자료 열람 준비 완료")));
 }
 void UROFCinematicInputWidget::NativeOnInitialized()
 {
